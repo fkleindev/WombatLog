@@ -2514,6 +2514,87 @@ local function BuildChatSounds(p)
     p:Note("Whispers from players and Battle.net friends. Your name counts when it stands on its own in a message, not inside a longer word.")
 end
 
+local function BuildTooltipGeneral(p)
+    local path = "tooltips."
+    p:Header("Tooltips")
+    p:Note("The game's tooltips in WombatUI's look: a rounded panel with border and shadow, the border in the color of a player's class, a mob's reaction or an item's quality. Units also get a health bar in our look, their target, their guild rank and the unit frames' ornament. What the tooltips say and when they show stays the game's.")
+    p:Checkbox("Our tooltips", path .. "enabled")
+    p:Checkbox("Item and spell IDs", path .. "ids", 2)
+    p:Note("The ID in a small grey line at the bottom of items, spells and auras.")
+
+    p:Header("Where")
+    p:Dropdown("Tooltip spot", path .. "anchor", {
+        { text = "Our anchor", value = "fixed" },
+        { text = "The game's spot", value = "game" },
+    })
+    p:Checkbox("At the cursor over the world", path .. "cursorWorld", 2)
+    p:Note("This is where tooltips go that the game puts in its corner: units and objects in the world, many buttons. Tooltips of action buttons, bags and windows keep their place next to them. The tooltip grows from the anchor's corner nearest the screen's edge (marked while unlocked).")
+
+    PositionBlock(p, "Unlock (drag the anchor to move it)", function() return ns.Tooltips end, resetXY("tooltips"), function()
+        p:Button("Test", function() ns.Tooltips:Test() end)
+    end)
+
+    p.y = p.y - 8
+    p:Button("Reset tooltip settings", function()
+        Confirm(L["Reset all tooltip settings to their defaults?"], function()
+            ns.db.tooltips = ns.CopyTable(ns.defaults.tooltips)
+            ns.ApplyAll(true)
+        end)
+    end, nil, nil, 180)
+end
+
+local function tooltipFontOptions()
+    local list = { { text = "The game's font", value = "" } }
+    for _, f in ipairs(fontOptions()) do list[#list + 1] = f end
+    return list
+end
+
+local function BuildTooltipLook(p)
+    local path = "tooltips."
+    p:Note("These options need \"Our tooltips\" on the General tab.")
+    p:Header("Panel")
+    p:Color("Color", path .. "bgColor")
+    p:Slider("Opacity", path .. "bgOpacity", 0, 1, 0.05, pct, 2)
+    p:Slider("Corner radius", path .. "radius", 0, 12, 1, px)
+    p:Checkbox("Shadow", path .. "shadow")
+    p:Slider("Shadow opacity", path .. "shadowOpacity", 0, 1, 0.05, pct, 2)
+
+    p:Header("Border")
+    p:Checkbox("Border", path .. "border")
+    p:Slider("Thickness", path .. "borderSize", 1, 4, 1, px, 2)
+    p:Color("Color", path .. "borderColor")
+    p:Slider("Opacity", path .. "borderOpacity", 0, 1, 0.05, pct, 2)
+    p:Checkbox("Border in item quality color", path .. "qualityBorder")
+    p:Note("Uncommon items and better get a border in their quality's color: green, blue, purple, orange. The border of units is on the Units tab.")
+
+    p:Header("Text")
+    p:Dropdown("Font", path .. "font", tooltipFontOptions)
+    p:Slider("Text size", path .. "textSize", 8, 20, 1, px, 2)
+    p:Note("The title line is 2 px bigger, small print 2 px smaller. The fonts go for every tooltip in the game, also other addons'.")
+end
+
+local function BuildTooltipUnits(p)
+    local path = "tooltips."
+    p:Note("These options need \"Our tooltips\" on the General tab.")
+    p:Header("Colors")
+    p:Checkbox("Names in class colors", path .. "classNames")
+    p:Checkbox("Border in class color", path .. "classBorder", 2)
+    p:Note("Players in their class's color, everyone else in the color of how they stand to you (hostile red, neutral yellow, friendly green), grey when dead or tapped by others.")
+
+    p:Header("Health bar")
+    p:Checkbox("Health bar in our look", path .. "healthBar")
+    p:Dropdown("Bar texture", path .. "texture", ns.Resources.TextureOptions, 2)
+    p:Slider("Height", path .. "barHeight", 4, 20, 1, px)
+    p:Dropdown("Health text", path .. "healthText", TEXT_MODES, 2)
+    p:Note("Inside the panel, in the unit's color. Off, the game's bar stays under the tooltip.")
+
+    p:Header("Lines")
+    p:Checkbox("Target of the unit", path .. "target")
+    p:Checkbox("Guild with rank", path .. "guildRank", 2)
+    p:Checkbox("Ornament for elite, rare and boss", path .. "ornament")
+    p:Note("The target line follows when the unit changes its target, and says \">> YOU <<\" when it's you. Your own guild shows in green. The ornament takes its style and colors from the unit frames' settings (Unit frames > Look).")
+end
+
 local function BuildMapGeneral(p)
     local path = "map."
     p:Header("Minimap")
@@ -2787,7 +2868,7 @@ local function movables()
         { unlocked = not ns.locked, SetLocked = function(_, l) ns.Display:SetLocked(l) end },
         ns.Alerts.crit, ns.Alerts.proc, ns.Reminders, ns.Report,
         ns.KillAlert, ns.XPTracker, ns.QuestProgress, ns.QuestTracker, ns.Resources, ns.FlightTimer,
-        ns.MinimapFrame,
+        ns.MinimapFrame, ns.Tooltips,
     }
 end
 
@@ -2813,6 +2894,7 @@ local OVERVIEW = {
     { "Bag slots", "bagSlots.enabled" },
     { "Minimap", "map.enabled" },
     { "Chat", "chat.enabled" },
+    { "Tooltips", "tooltips.enabled", function() ns.Tooltips:Test() end },
 }
 
 local function BuildOverview(p)
@@ -2959,6 +3041,11 @@ local TABS = {
         { "Look", BuildChatLook },
         { "Messages", BuildChatMessages },
         { "Sounds", BuildChatSounds },
+    } },
+    { "Tooltips", {
+        { "General", BuildTooltipGeneral },
+        { "Look", BuildTooltipLook },
+        { "Units", BuildTooltipUnits },
     } },
     { "Minimap", {
         { "General", BuildMapGeneral },
@@ -3444,6 +3531,7 @@ function Config:Init()
         if ns.QuestProgress.unlocked then ns.QuestProgress:SetLocked(true) end
         if ns.Report.unlocked then ns.Report:SetLocked(true) end
         if ns.FlightTimer.unlocked then ns.FlightTimer:SetLocked(true) end
+        if ns.Tooltips.unlocked then ns.Tooltips:SetLocked(true) end
         ns.UnitFrames:EndPreview()
         if Config.results then Config.results:Hide() end
     end)

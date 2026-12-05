@@ -400,6 +400,27 @@ ns.defaults.chat = {
     historyKeys = true,             -- arrow keys page through what you sent, no Alt needed
 }
 
+-- the game's tooltips in our look
+ns.defaults.tooltips = {
+    enabled = false,
+    -- look
+    radius = 6, border = true, borderSize = 1, borderColor = { 0, 0, 0 }, borderOpacity = 1,
+    bgColor = { 0, 0, 0 }, bgOpacity = 0.8, shadow = true, shadowOpacity = 0.5,
+    font = "", textSize = 12,       -- "" font = the game's; textSize: the lines' (title +2, small -2)
+    qualityBorder = true,           -- items: the border in their quality's color (uncommon and up)
+    ids = false,                    -- item and spell IDs at the bottom
+    -- units
+    classNames = true,              -- the name in class color (players) or reaction color
+    classBorder = true,             -- the border in that color, too
+    healthBar = true, texture = "flat", barHeight = 10, healthText = "percent",
+    target = true,                  -- "Target: name", ">> YOU <<" when it's you
+    guildRank = true,               -- "<Guild> Rank", your own guild in green
+    ornament = true,                -- the unit frames' ornament for elite, rare and boss mobs
+    -- where: "fixed" (our anchor, x, y from the screen center) | "game" (the game's spot)
+    anchor = "fixed", x = 860, y = -400,
+    cursorWorld = false,            -- at the cursor for what's in the world (units, objects)
+}
+
 -- a minimap of our own in place of the game's
 ns.defaults.map = {
     enabled = false,
@@ -767,6 +788,7 @@ function ns.ApplyAll(refreshPanel)
     ns.Nameplates:Apply()
     ns.MinimapFrame:Apply()
     ns.Chat:Apply()
+    ns.Tooltips:Apply()
     if refreshPanel and ns.Config then ns.Config:RefreshAll() end
 end
 
@@ -1190,6 +1212,7 @@ ns.Listen("ADDON_LOADED", function(name)
     init("ns.Nameplates", ns.Nameplates)
     init("ns.MinimapFrame", ns.MinimapFrame)
     init("ns.Chat", ns.Chat)
+    init("ns.Tooltips", ns.Tooltips)
     init("ns.MacroBuilder", ns.MacroBuilder)
     if ns.Config then init("ns.Config", ns.Config) end
     if ns.Welcome then init("ns.Welcome", ns.Welcome) end
@@ -1243,6 +1266,7 @@ SlashCmdList.WOMBATLOG = function(msg)
         ns.Nameplates:Debug()
         ns.MinimapFrame:Debug()
         ns.Chat:Debug()
+        ns.Tooltips:Debug()
     elseif cmd == "trace" then
         ns.trace = not ns.trace
         ns.Print("event trace " .. (ns.trace and "on - hits, casts and swings print to chat" or "off"))

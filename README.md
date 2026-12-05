@@ -97,6 +97,12 @@ menus, Edit Mode and other addons keep working. Each one is off by default.
   clickable web links, your name highlighted, a sound on whispers, the arrow keys
   paging through what you sent, and panel and text fading when nothing happens. The
   windows stay the game's.
+- **Tooltips** in the same look: a rounded panel with border and shadow, the border
+  in the color of a player's class, a mob's reaction or an item's quality, and fonts
+  of your choice. Units get their name in class color, a health bar inside the
+  panel, their target (">> YOU <<" when it's you), their guild with the rank and the
+  unit frames' ornament for elite, rare and boss mobs. Item and spell IDs on request,
+  an anchor of their own you can drag anywhere, or at the cursor over the world.
 - **Quest tracker:** a modern list of the quests you watch, in place of the game's
   quest tracker (hidden while it's on). Each quest shows its objectives with a bar for
   every count; progress fills the bar and lights the objective up, a quest that gets
@@ -372,6 +378,10 @@ and lights the setting up.
   fading), *Look* (panel, border, accent color), *Messages* (short channel names,
   timestamps, class colors, levels, web links, your name) and *Sounds* (whispers,
   your name).
+- **Tooltips:** *General* (on/off, test, item and spell IDs, our anchor or the
+  game's spot, at the cursor over the world, position), *Look* (panel, border, item
+  quality border, font and text size) and *Units* (class colors for name and border,
+  health bar with texture, height and text, the unit's target, guild rank, ornament).
 - **Minimap:** *General* (on/off, shape, size, scale, zoom, position), *Look*
   (border, corner radius, shadow, labels and icons), *Info* (zone name, coordinates,
   clock), *Buttons* (status icons, the drawer for addon buttons, the minimap button:
@@ -612,6 +622,7 @@ As a result:
 | `Resources.lua` | Personal resource display |
 | `Minimap.lua` | Minimap button and addon compartment entry |
 | `Chat.lua` | The chat windows in WombatUI's look, with short channel names, timestamps, levels, web links and more |
+| `Tooltips.lua` | The game's tooltips in WombatUI's look: class and quality borders, health bar, target, guild rank, ornament, IDs, own anchor |
 | `MinimapFrame.lua` | The minimap in WombatUI's look: the game's map in our frame, its labels, icons and the drawer for addon buttons |
 | `MacroBuilder.lua` | The macro builder: macros from blocks, live preview, checks and saving |
 | `BlizzardUI.lua` | Changes to Blizzard's UI: hiding its XP bar, modern action buttons and bars |
